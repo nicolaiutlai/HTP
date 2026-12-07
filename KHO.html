@@ -3,568 +3,640 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Tra Cứu Kho HTP</title>
-
-  <!-- iOS PWA Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Tra Cứu Kho HTP" />
-  <meta name="theme-color" content="#581c87" />
-  <meta name="format-detection" content="telephone=no" />
-
-  <!-- Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- SheetJS (XLSX) CDN -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-          }
-        }
-      }
-    };
-  </script>
-
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Tra cứu Kho HTP" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Tra Cứu Tồn Kho HTP</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      --sat: env(safe-area-inset-top, 0px);
-      --sab: env(safe-area-inset-bottom, 0px);
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-soft: #ccfbf1;
+      --primary-tint: #f0fdfa;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
     }
 
     * {
-      -webkit-tap-highlight-color: transparent;
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #faf5ff;
-      color: #2e1065;
       margin: 0;
       padding: 0;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: env(safe-area-inset-bottom, 24px);
     }
 
-    .pt-safe {
-      padding-top: max(12px, var(--sat));
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--primary);
+      color: #ffffff;
+      padding: calc(env(safe-area-inset-top, 12px) + 10px) 16px 12px;
+      box-shadow: 0 2px 10px rgba(15, 118, 110, 0.22);
     }
 
-    .pb-safe {
-      padding-bottom: max(18px, var(--sab));
+    .topbar-row {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    .no-scrollbar::-webkit-scrollbar {
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .brand .sub {
+      font-size: 12px;
+      color: #ccfbf1;
+      margin-top: 2px;
+    }
+
+    .btn-upload-top {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+      white-space: nowrap;
+    }
+
+    .btn-upload-top:active {
+      transform: scale(0.98);
+      background: #f0fdfa;
+    }
+
+    /* Main container */
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 14px 14px 36px;
+    }
+
+    /* Stats bar */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 10px 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-subtle);
+      font-weight: 600;
+    }
+
+    .stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Search & Filter Panel */
+    .search-box {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 0 38px 0 36px;
+      font-size: 16px;
+      color: var(--text);
+      background: var(--surface-soft);
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--text-subtle);
+      font-size: 16px;
+      pointer-events: none;
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .select-kho {
+      flex: 1;
+      min-width: 150px;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-soft);
+      outline: none;
+    }
+
+    /* Preview / Validation Modal Card */
+    .preview-card {
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 20px rgba(15, 118, 110, 0.14);
       display: none;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+
+    .preview-card.show {
+      display: block;
     }
 
-    @keyframes slideUp {
-      from { transform: translateY(100%); opacity: 0.5; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-    .animate-slide-up {
-      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-    .animate-fade-in {
-      animation: fadeIn 0.18s ease-out forwards;
+    .preview-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
-    /* Chống tự động zoom khi chạm ô nhập liệu trên iOS Safari */
-    input, select {
-      font-size: 16px !important;
+    .badge-ok {
+      background: var(--success-bg);
+      color: var(--success);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .preview-meta {
+      font-size: 13px;
+      color: var(--text-muted);
+      background: var(--primary-tint);
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .preview-meta div {
+      margin-bottom: 4px;
+    }
+
+    .preview-meta div:last-child {
+      margin-bottom: 0;
+    }
+
+    .preview-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:active {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Item Cards */
+    .result-info {
+      font-size: 12px;
+      color: var(--text-subtle);
+      margin: 0 2px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 12px 13px;
+      box-shadow: var(--shadow);
+    }
+
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .item-code {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+    }
+
+    .item-group {
+      font-size: 11px;
+      color: var(--text-subtle);
+      margin-left: 6px;
+    }
+
+    .item-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .stock-box {
+      text-align: right;
+      flex-shrink: 0;
+      background: var(--primary-tint);
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      padding: 6px 10px;
+      min-width: 92px;
+    }
+
+    .stock-box.zero {
+      background: #f8fafc;
+      border-color: var(--border-light);
+    }
+
+    .stock-num {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .stock-box.zero .stock-num {
+      color: var(--text-subtle);
+    }
+
+    .stock-unit {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .cxl-badge {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--warn);
+      background: var(--warn-bg);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    /* Lot table inside item card */
+    .lot-list {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border-light);
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .lot-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-soft);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12.5px;
+      gap: 8px;
+    }
+
+    .lot-row.is-cxl {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+    }
+
+    .lot-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .lot-tag {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .lot-sub {
+      font-size: 11px;
+      color: var(--text-subtle);
+    }
+
+    .lot-qty {
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 34px 18px;
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .empty-state p {
+      margin: 0 0 14px;
+      font-size: 13px;
+    }
+
+    .load-more-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid var(--primary);
+      background: var(--surface);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-purple-50/70 text-purple-950 select-none">
+<body>
 
-  <!-- ==================== STICKY HEADER (TONE TÍM HOÀNG GIA BẮT MẮT) ==================== -->
-  <header class="sticky top-0 z-30 bg-gradient-to-br from-purple-900 via-purple-800 to-fuchsia-800 text-white shadow-lg shadow-purple-950/15 pt-safe">
-    <div class="max-w-2xl mx-auto px-4 pt-2 pb-3">
-      <!-- Hàng 1: Tên App + Badge Ngày Báo Cáo + Nút Nạp Báo Cáo -->
-      <div class="flex items-center justify-between gap-2 mb-2.5">
-        <div class="flex items-center gap-2 min-w-0">
-          <div class="w-7 h-7 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-xs tracking-tighter text-white shrink-0 shadow-xs">
-            HTP
-          </div>
-          <h1 class="text-base font-extrabold tracking-tight text-white shrink-0">Kho HTP</h1>
-          <button id="btnHistoryTrigger" type="button"
-            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-white/15 hover:bg-white/20 text-purple-50 border border-white/25 truncate active:scale-95 transition">
-            <span class="w-1.5 h-1.5 rounded-full bg-fuchsia-300 animate-pulse shrink-0"></span>
-            <span id="headerReportDate" class="truncate">Chưa nạp báo cáo</span>
-            <svg class="w-3.5 h-3.5 text-purple-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-            </svg>
-          </button>
-        </div>
-
-        <button id="btnOpenImport" type="button"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-purple-900 hover:bg-purple-50 active:scale-95 text-xs font-extrabold shadow-md shadow-purple-950/20 shrink-0 transition">
-          <svg class="w-4 h-4 text-purple-700" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-          </svg>
-          <span>Nạp báo cáo</span>
-        </button>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <h1>TRA CỨU TỒN KHO HTP</h1>
+        <div class="sub" id="reportDateLabel">Chưa nạp báo cáo chuẩn</div>
       </div>
-
-      <!-- Hàng 2: Thanh tìm kiếm tức thì -->
-      <div class="relative">
-        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-          <svg class="w-5 h-5 text-purple-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
-          </svg>
-        </div>
-        <input
-          id="searchInput"
-          type="search"
-          autocomplete="off"
-          autocorrect="off"
-          spellcheck="false"
-          placeholder="Tìm mã hàng (BB2013), số lô (BB26258), tên hàng..."
-          class="w-full pl-10 pr-10 py-2.5 rounded-2xl bg-white/15 text-white placeholder-purple-200/85 border border-white/25 focus:bg-white focus:text-purple-950 focus:placeholder-purple-400 focus:border-white focus:ring-2 focus:ring-fuchsia-300/50 focus:outline-none transition"
-        />
-        <button id="btnClearSearch" type="button" aria-label="Xóa tìm kiếm"
-          class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-purple-600">
-          <span class="w-6 h-6 rounded-full bg-purple-200 flex items-center justify-center text-xs font-extrabold text-purple-900">✕</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Hàng 3: Chip lọc ngang + Dropdown Nhóm/Kho + Segmented Control -->
-    <div class="bg-white/95 backdrop-blur-md text-purple-950 border-b border-purple-200/70">
-      <div class="max-w-2xl mx-auto px-4 pt-2.5 pb-2 space-y-2">
-        <!-- Dải chip lọc ngang vuốt mượt -->
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="chipContainer">
-          <button data-status="all" type="button"
-            class="status-chip px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-purple-700 text-white shadow-xs transition">
-            Tất cả
-          </button>
-          <button data-status="in_stock" type="button"
-            class="status-chip px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-purple-50 text-purple-800 border border-purple-200/70 transition">
-            Còn tồn (&gt;0)
-          </button>
-          <button data-status="out_of_stock" type="button"
-            class="status-chip px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-purple-50 text-purple-800 border border-purple-200/70 transition">
-            Hết tồn (=0)
-          </button>
-          <button data-status="expiring_180" type="button"
-            class="status-chip px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-purple-50 text-purple-800 border border-purple-200/70 transition">
-            Sắp hết hạn (&le;180 ngày)
-          </button>
-          <button id="btnToggleExcludeCxl" type="button"
-            class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-purple-50 text-purple-800 border border-purple-200/70 transition">
-            Loại trừ kho CXL
-          </button>
-        </div>
-
-        <!-- Dropdown lọc theo Nhóm VTHH & Kho -->
-        <div class="grid grid-cols-2 gap-2">
-          <div class="relative">
-            <select id="filterGroup" class="w-full appearance-none bg-purple-50/90 text-purple-900 text-xs font-semibold rounded-xl pl-3 pr-7 py-2 border border-purple-200/80 focus:outline-none focus:border-purple-600 truncate">
-              <option value="">Tất cả nhóm VTHH</option>
-            </select>
-            <svg class="w-3.5 h-3.5 text-purple-600 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-            </svg>
-          </div>
-
-          <div class="relative">
-            <select id="filterWarehouse" class="w-full appearance-none bg-purple-50/90 text-purple-900 text-xs font-semibold rounded-xl pl-3 pr-7 py-2 border border-purple-200/80 focus:outline-none focus:border-purple-600 truncate">
-              <option value="">Tất cả kho</option>
-            </select>
-            <svg class="w-3.5 h-3.5 text-purple-600 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-            </svg>
-          </div>
-        </div>
-
-        <!-- Segmented Control: Theo từng lô / Gộp theo mã hàng -->
-        <div class="flex items-center justify-between gap-2 pt-0.5">
-          <div class="inline-flex p-0.5 rounded-xl bg-purple-100/80 border border-purple-200/70">
-            <button id="viewModeLot" type="button" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-purple-800 shadow-xs transition">
-              Theo từng lô
-            </button>
-            <button id="viewModeSku" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold text-purple-700/80 transition">
-              Gộp theo mã hàng
-            </button>
-          </div>
-
-          <div id="resultSummary" class="text-xs text-purple-700 font-bold text-right">
-            0 kết quả
-          </div>
-        </div>
-      </div>
+      <button class="btn-upload-top" id="btnPickFile" type="button">
+        <span>📂</span> Nạp Excel
+      </button>
+      <input type="file" id="excelInput" accept=".xlsx,.xls" style="display:none" />
     </div>
   </header>
 
-  <!-- ==================== MAIN CONTENT ==================== -->
-  <main class="flex-1 max-w-2xl w-full mx-auto px-4 pt-3 pb-safe">
-    <!-- Trạng thái trống ban đầu -->
-    <section id="emptyState" class="hidden py-10 px-5 text-center bg-white rounded-3xl shadow-sm shadow-purple-900/5 border border-purple-200/70 mt-2">
-      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-purple-100 to-fuchsia-100 text-purple-700 flex items-center justify-center shadow-inner">
-        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-        </svg>
+  <main class="container">
+    <!-- Preview & Validation Box -->
+    <section class="preview-card" id="previewCard">
+      <div class="preview-title">
+        <span>Xác nhận dữ liệu đọc từ Excel</span>
+        <span class="badge-ok" id="colCheckBadge">Đã khóa cột Số lượng tồn</span>
       </div>
-      <h2 class="text-lg font-extrabold text-purple-950 mb-1.5">Chưa có báo cáo tồn kho chuẩn</h2>
-      <p class="text-sm text-purple-700/80 mb-6 leading-relaxed">
-        Chọn file Excel báo cáo hằng ngày (VD: <span class="font-bold text-purple-900">05122026 BAO CAO TON KHO.xlsx</span>) từ điện thoại để tra cứu tức thì và dùng ngoại tuyến.
-      </p>
-      <button id="btnEmptyImport" type="button" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-purple-700 to-fuchsia-600 hover:from-purple-800 hover:to-fuchsia-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-md shadow-purple-700/25 transition">
-        Chọn file Excel báo cáo
-      </button>
+      <div class="preview-meta" id="previewMeta"></div>
+      <div class="preview-actions">
+        <button class="btn-primary" id="btnApplyPreview" type="button">Áp dụng báo cáo chuẩn</button>
+        <button class="btn-secondary" id="btnCancelPreview" type="button">Hủy</button>
+      </div>
     </section>
 
-    <!-- Banner thông tin báo cáo chuẩn đang kích hoạt -->
-    <div id="activeReportBanner" class="hidden mb-3 px-3.5 py-2.5 rounded-2xl bg-white border border-purple-200/80 shadow-xs flex items-center justify-between gap-2 text-xs">
-      <div class="min-w-0">
-        <div class="font-bold text-purple-950 truncate" id="bannerFileName">—</div>
-        <div class="text-purple-600/90 mt-0.5 truncate" id="bannerMetaInfo">—</div>
+    <!-- Summary Stats -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Mã hàng có tồn</div>
+        <div class="stat-val" id="statActiveCodes">0</div>
       </div>
-      <button id="btnOpenHistoryFromBanner" type="button" class="px-3 py-1.5 rounded-xl bg-purple-100 text-purple-800 font-bold shrink-0 active:bg-purple-200 transition">
-        Lịch sử (<span id="historyCountBadge">0</span>)
-      </button>
+      <div class="stat-card">
+        <div class="stat-label">Số lô còn tồn</div>
+        <div class="stat-val" id="statActiveLots">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Lô chờ xử lý (CXL)</div>
+        <div class="stat-val" id="statCxlLots" style="color:#b45309">0</div>
+      </div>
+    </section>
+
+    <!-- Search & Filters -->
+    <section class="search-box">
+      <div class="search-input-wrap">
+        <span class="search-icon">🔍</span>
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Nhập mã hàng (BB2013), số lô (BB26258), tên hàng..."
+          autocomplete="off"
+          autocorrect="off"
+          spellcheck="false"
+        />
+        <button type="button" id="clearSearchBtn" class="clear-btn" aria-label="Xóa tìm kiếm">✕</button>
+      </div>
+
+      <div class="filter-row">
+        <button type="button" class="chip active" id="chipOnlyStock">Chỉ còn tồn (&gt; 0)</button>
+        <button type="button" class="chip active" id="chipGroupByCode">Gộp theo mã hàng</button>
+        <button type="button" class="chip" id="chipExcludeCxl">Loại trừ kho CXL</button>
+        <select id="khoFilter" class="select-kho" aria-label="Lọc theo kho">
+          <option value="ALL">Tất cả các kho</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <div class="result-info">
+      <span id="resultCountText">Sẵn sàng tra cứu</span>
+      <span id="fileNameText"></span>
     </div>
 
-    <!-- Danh sách thẻ kết quả -->
-    <div id="resultsList" class="space-y-2.5"></div>
+    <section class="item-list" id="itemList">
+      <div class="empty-state">
+        <h3>Chưa có dữ liệu tồn kho</h3>
+        <p>Bấm nút <strong>"Nạp Excel"</strong> ở góc trên bên phải và chọn tệp <em>BAO CAO TON KHO.xlsx</em> (sheet <strong>BÁO CÁO CHUẨN HTP</strong>).</p>
+        <button class="btn-primary" type="button" onclick="document.getElementById('excelInput').click()">📂 Chọn file Excel ngay</button>
+      </div>
+    </section>
 
-    <!-- Nút tải thêm kết quả nếu danh sách dài -->
-    <div id="loadMoreWrapper" class="hidden py-4 text-center">
-      <button id="btnLoadMore" type="button" class="px-5 py-2.5 rounded-2xl bg-white border border-purple-200 text-purple-800 text-xs font-bold shadow-xs active:scale-95 transition">
-        Hiển thị thêm kết quả
-      </button>
-    </div>
+    <button type="button" id="btnLoadMore" class="load-more-btn" style="display:none">Xem thêm kết quả...</button>
   </main>
 
-  <!-- ==================== MODAL 1: NẠP FILE EXCEL & XEM TRƯỚC ĐỐI CHIẾU ==================== -->
-  <div id="importModal" class="hidden fixed inset-0 z-50 bg-purple-950/50 backdrop-blur-xs flex items-end sm:items-center justify-center">
-    <div class="bg-white w-full max-w-xl rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col shadow-2xl animate-slide-up pb-safe">
-      <!-- Header Modal -->
-      <div class="px-5 pt-4 pb-3 border-b border-purple-100 flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-extrabold text-purple-950">Nạp báo cáo tồn kho chuẩn</h3>
-          <p class="text-xs text-purple-600">Khóa cứng chuẩn cột BÁO CÁO CHUẨN HTP</p>
-        </div>
-        <button id="btnCloseImport" type="button" class="w-8 h-8 rounded-full bg-purple-100 text-purple-800 flex items-center justify-center font-bold">✕</button>
-      </div>
-
-      <!-- Body Modal -->
-      <div class="p-5 overflow-y-auto space-y-4">
-        <!-- Nút chọn file Excel -->
-        <label for="excelFileInput" class="block border-2 border-dashed border-purple-300 bg-purple-50/70 hover:bg-purple-50 active:bg-purple-100/70 rounded-2xl p-5 text-center cursor-pointer transition">
-          <input id="excelFileInput" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" class="hidden" />
-          <div class="w-11 h-11 mx-auto mb-2 rounded-xl bg-gradient-to-br from-purple-700 to-fuchsia-600 text-white flex items-center justify-center shadow-sm">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-            </svg>
-          </div>
-          <div class="text-sm font-extrabold text-purple-950">Chạm để chọn file Excel (.xlsx / .xls)</div>
-          <div class="text-xs text-purple-700/80 mt-0.5">Chọn từ Tệp (Files), iCloud Drive hoặc Google Drive</div>
-        </label>
-
-        <!-- Spinner khi đang đọc file -->
-        <div id="parsingSpinner" class="hidden py-6 text-center">
-          <div class="w-8 h-8 mx-auto mb-2 border-3 border-purple-700 border-t-transparent rounded-full animate-spin"></div>
-          <div class="text-xs font-bold text-purple-800">Đang phân tích và đối chiếu cột Số lượng tồn...</div>
-        </div>
-
-        <!-- Khu vực Xem trước & Kiểm thử đối chiếu trước khi lưu -->
-        <div id="importPreviewBox" class="hidden space-y-3.5 bg-purple-50/60 p-4 rounded-2xl border border-purple-200/80">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="text-xs font-bold uppercase tracking-wider text-purple-700">Kết quả kiểm tra cấu trúc</span>
-            <span id="previewColVerifyBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
-              Cột tồn: —
-            </span>
-          </div>
-
-          <!-- Chọn sheet nếu file có nhiều sheet -->
-          <div id="sheetSelectorWrapper" class="hidden">
-            <label for="previewSheetSelect" class="block text-xs font-bold text-purple-900 mb-1">Sheet dữ liệu đang chọn:</label>
-            <select id="previewSheetSelect" class="w-full rounded-xl bg-white border border-purple-300 px-3 py-2 text-xs font-semibold text-purple-950"></select>
-          </div>
-
-          <!-- Ngày báo cáo -->
-          <div>
-            <label for="previewReportDateInput" class="block text-xs font-bold text-purple-900 mb-1">
-              Ngày báo cáo chuẩn (tự trích xuất từ tên file / tiêu đề):
-            </label>
-            <input id="previewReportDateInput" type="text" placeholder="DD/MM/YYYY"
-              class="w-full rounded-xl bg-white border border-purple-300 px-3 py-2 font-bold text-purple-950 focus:border-purple-600 focus:outline-none" />
-          </div>
-
-          <!-- Thống kê dòng & mã hàng -->
-          <div class="grid grid-cols-3 gap-2 text-center">
-            <div class="bg-white p-2.5 rounded-xl border border-purple-200/70">
-              <div class="text-[11px] text-purple-600">Dòng lô hợp lệ</div>
-              <div id="previewRowCount" class="text-base font-extrabold text-purple-950 mt-0.5">0</div>
-            </div>
-            <div class="bg-white p-2.5 rounded-xl border border-purple-200/70">
-              <div class="text-[11px] text-purple-600">Số mã hàng</div>
-              <div id="previewSkuCount" class="text-base font-extrabold text-purple-700 mt-0.5">0</div>
-            </div>
-            <div class="bg-white p-2.5 rounded-xl border border-purple-200/70">
-              <div class="text-[11px] text-purple-600">Dòng có tồn &gt;0</div>
-              <div id="previewPositiveCount" class="text-base font-extrabold text-emerald-600 mt-0.5">0</div>
-            </div>
-          </div>
-
-          <!-- Ô kiểm thử đối chiếu nhanh 1 mã/lô ngay trong bản xem trước -->
-          <div class="bg-white p-3 rounded-xl border border-purple-200/90 space-y-2">
-            <label for="previewQuickTestInput" class="block text-xs font-bold text-purple-950">
-              Kiểm thử nhanh 1 mã hàng hoặc số lô trước khi áp dụng:
-            </label>
-            <input id="previewQuickTestInput" type="text" placeholder="Nhập mã hoặc số lô (VD: BB26258 hoặc BB2013)..."
-              class="w-full rounded-xl bg-purple-50/70 border border-purple-300 px-3 py-2 text-xs font-semibold text-purple-950 focus:border-purple-600 focus:outline-none" />
-            <div id="previewQuickTestResult" class="text-xs text-purple-800 space-y-1.5 pt-0.5"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Footer Modal -->
-      <div class="px-5 py-3.5 border-t border-purple-100 bg-white flex items-center gap-2.5">
-        <button id="btnCancelImport" type="button" class="flex-1 py-3 rounded-2xl bg-purple-100 text-purple-800 font-bold text-sm active:bg-purple-200">
-          Hủy
-        </button>
-        <button id="btnApplyReport" type="button" disabled
-          class="flex-[2] py-3 rounded-2xl bg-gradient-to-r from-purple-700 to-fuchsia-600 disabled:from-purple-200 disabled:to-purple-200 disabled:text-purple-400 text-white font-extrabold text-sm shadow-sm active:scale-[0.99] transition">
-          Áp dụng báo cáo chuẩn
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 2: LỊCH SỬ BÁO CÁO ĐÃ LƯU (TỐI ĐA 5 BẢN) ==================== -->
-  <div id="historyModal" class="hidden fixed inset-0 z-50 bg-purple-950/50 backdrop-blur-xs flex items-end sm:items-center justify-center">
-    <div class="bg-white w-full max-w-xl rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col shadow-2xl animate-slide-up pb-safe">
-      <div class="px-5 pt-4 pb-3 border-b border-purple-100 flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-extrabold text-purple-950">Báo cáo chuẩn đã lưu trên máy</h3>
-          <p class="text-xs text-purple-600">Lưu ngoại tuyến tối đa 5 bản báo cáo gần nhất</p>
-        </div>
-        <button id="btnCloseHistory" type="button" class="w-8 h-8 rounded-full bg-purple-100 text-purple-800 flex items-center justify-center font-bold">✕</button>
-      </div>
-      <div id="historyListContainer" class="p-4 overflow-y-auto space-y-2.5"></div>
-    </div>
-  </div>
-
-  <!-- ==================== TOAST THÔNG BÁO ==================== -->
-  <div id="toastBox" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-purple-900/95 text-white text-xs font-bold shadow-lg shadow-purple-950/25 border border-purple-700/50 whitespace-nowrap animate-fade-in"></div>
-
-  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
-    /**
-     * ============================================================================
-     * 1. PWA SETUP (MANIFEST, APPLE TOUCH ICON & OFFLINE CACHE)
-     * ============================================================================
-     */
-    (function setupPWA() {
-      try {
-        function createIcon(size) {
-          const canvas = document.createElement('canvas');
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext('2d');
-
-          const grad = ctx.createLinearGradient(0, 0, size, size);
-          grad.addColorStop(0, '#581c87');
-          grad.addColorStop(1, '#c026d3');
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, size, size);
-
-          ctx.strokeStyle = '#f5d0fe';
-          ctx.lineWidth = size * 0.05;
-          const pad = size * 0.22;
-          ctx.strokeRect(pad, pad + size * 0.04, size - pad * 2, (size - pad * 2) * 0.86);
-
-          ctx.fillStyle = '#ffffff';
-          ctx.font = `800 ${Math.round(size * 0.22)}px Inter, -apple-system, sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('HTP', size / 2, size * 0.56);
-          return canvas.toDataURL('image/png');
-        }
-
-        const icon192 = createIcon(192);
-        const icon512 = createIcon(512);
-
-        const appleIcon = document.createElement('link');
-        appleIcon.rel = 'apple-touch-icon';
-        appleIcon.href = icon192;
-        document.head.appendChild(appleIcon);
-
-        const manifest = {
-          name: 'Tra Cứu Kho HTP',
-          short_name: 'Kho HTP',
-          start_url: './',
-          display: 'standalone',
-          background_color: '#581c87',
-          theme_color: '#581c87',
-          orientation: 'portrait',
-          icons: [
-            { src: icon192, sizes: '192x192', type: 'image/png' },
-            { src: icon512, sizes: '512x512', type: 'image/png' }
-          ]
-        };
-        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const manifestLink = document.createElement('link');
-        manifestLink.rel = 'manifest';
-        manifestLink.href = URL.createObjectURL(manifestBlob);
-        document.head.appendChild(manifestLink);
-
-        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-          const swScript = `
-            const CACHE = 'htp-kho-pwa-purple-v1';
-            const URLS = ['./', 'https://cdn.tailwindcss.com', 'https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js'];
-            self.addEventListener('install', e => {
-              e.waitUntil(caches.open(CACHE).then(c => c.addAll(URLS).catch(() => {})));
-              self.skipWaiting();
-            });
-            self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-            self.addEventListener('fetch', e => {
-              if (e.request.method !== 'GET') return;
-              e.respondWith(
-                caches.match(e.request).then(cached => cached || fetch(e.request).then(res => {
-                  const copy = res.clone();
-                  caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
-                  return res;
-                }).catch(() => cached))
-              );
-            });
-          `;
-          const swBlob = new Blob([swScript], { type: 'application/javascript' });
-          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-        }
-      } catch (e) {
-        console.warn('PWA setup warning:', e);
-      }
-    })();
-
-    /**
-     * ============================================================================
-     * 2. INDEXEDDB STORAGE (LƯU TỐI ĐA 5 BẢN BÁO CÁO + FALLBACK LOCALSTORAGE)
-     * ============================================================================
-     */
-    const DB_NAME = 'HTP_Kho_Chuan_DB_v2';
+    // ======= IndexedDB Storage =======
+    const DB_NAME = 'HTP_Inventory_DB_V2';
     const STORE_NAME = 'reports';
-    const MAX_REPORTS = 5;
-    const LS_KEY = 'htp_kho_chuan_fallback_v2';
+    const RECORD_KEY = 'latest_standard_report';
 
-    const StorageService = {
-      open() {
-        return new Promise((resolve, reject) => {
-          if (!window.indexedDB) return reject(new Error('No IndexedDB'));
-          const req = indexedDB.open(DB_NAME, 1);
-          req.onupgradeneeded = (e) => {
-            const db = e.target.result;
-            if (!db.objectStoreNames.contains(STORE_NAME)) {
-              db.createObjectStore(STORE_NAME, { keyPath: 'id' });
-            }
-          };
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error);
-        });
-      },
-
-      async getAll() {
-        try {
-          const db = await this.open();
-          return await new Promise((resolve, reject) => {
-            const tx = db.transaction(STORE_NAME, 'readonly');
-            const req = tx.objectStore(STORE_NAME).getAll();
-            req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.savedAt - a.savedAt));
-            req.onerror = () => reject(req.error);
-          });
-        } catch (_) {
-          try {
-            const raw = localStorage.getItem(LS_KEY);
-            return raw ? JSON.parse(raw).sort((a, b) => b.savedAt - a.savedAt) : [];
-          } catch (e) {
-            return [];
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
           }
-        }
-      },
-
-      async save(report) {
-        let list = await this.getAll();
-        list = list.filter(r => r.reportDate !== report.reportDate && r.id !== report.id);
-        list.unshift(report);
-        const kept = list.slice(0, MAX_REPORTS);
-
-        try {
-          const db = await this.open();
-          await new Promise((resolve, reject) => {
-            const tx = db.transaction(STORE_NAME, 'readwrite');
-            const store = tx.objectStore(STORE_NAME);
-            store.clear();
-            kept.forEach(item => store.put(item));
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => reject(tx.error);
-          });
-        } catch (_) {
-          try {
-            localStorage.setItem(LS_KEY, JSON.stringify(kept.slice(0, 2)));
-          } catch (e) {
-            throw new Error('Bộ nhớ trình duyệt đã đầy, hãy xóa bớt bản lưu cũ.');
-          }
-        }
-        return kept;
-      },
-
-      async remove(id) {
-        const list = (await this.getAll()).filter(r => r.id !== id);
-        try {
-          const db = await this.open();
-          await new Promise((resolve, reject) => {
-            const tx = db.transaction(STORE_NAME, 'readwrite');
-            tx.objectStore(STORE_NAME).delete(id);
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => reject(tx.error);
-          });
-        } catch (_) {
-          localStorage.setItem(LS_KEY, JSON.stringify(list));
-        }
-        return list;
-      }
-    };
-
-    /**
-     * ============================================================================
-     * 3. CHUẨN HÓA CHUỖI TIẾNG VIỆT, SỐ LƯỢNG (parseNum) & NGÀY EXCEL
-     * ============================================================================
-     */
-    function normalizeHeader(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/đ/g, 'd')
-        .replace(/Đ/g, 'D')
-        .toLowerCase()
-        .replace(/[^a-z0-9\s]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
     }
 
-    function normalizeSearchText(str) {
+    async function saveReportToDB(payload) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(payload, RECORD_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function loadReportFromDB() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(RECORD_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    // ======= Helpers =======
+    function normalizeText(str) {
       if (str === null || str === undefined) return '';
       return String(str)
         .normalize('NFD')
@@ -576,16 +648,12 @@
         .trim();
     }
 
-    function parseNum(val) {
-      if (typeof val === 'number') {
-        return Number.isFinite(val) ? val : 0;
-      }
-      if (val === null || val === undefined) return 0;
+    function parseNumberStrict(val) {
+      if (val === null || val === undefined || val === '') return 0;
+      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
       let s = String(val).trim();
-      if (!s || s === '-' || s === '—') return 0;
-
-      s = s.replace(/\s+/g, '');
-
+      if (!s) return 0;
+      // Nếu có cả dấu phẩy và chấm (vd: 4,904.50 hoặc 4.904,50)
       if (s.includes(',') && s.includes('.')) {
         if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
           s = s.replace(/\./g, '').replace(',', '.');
@@ -593,1004 +661,576 @@
           s = s.replace(/,/g, '');
         }
       } else if (s.includes(',')) {
-        const commaCount = (s.match(/,/g) || []).length;
-        if (commaCount > 1) {
+        // Nếu dạng 4,904 (3 chữ số sau dấu phẩy) -> bỏ dấu phẩy nghìn
+        if (/^-?\d{1,3}(,\d{3})+$/.test(s)) {
           s = s.replace(/,/g, '');
         } else {
           s = s.replace(',', '.');
         }
       }
-
-      const num = Number(s);
+      const num = parseFloat(s);
       return Number.isFinite(num) ? num : 0;
     }
 
-    function formatQty(val) {
-      const num = Number(val) || 0;
-      if (Number.isInteger(num)) {
-        return num.toLocaleString('vi-VN');
-      }
-      return num.toLocaleString('vi-VN', { minimumFractionDigits: 0, maximumFractionDigits: 3 });
+    function formatQty(num) {
+      if (!Number.isFinite(num)) return '0';
+      return num.toLocaleString('en-US', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 3
+      });
     }
 
-    function parseExcelDate(rawVal) {
-      if (rawVal === null || rawVal === undefined || rawVal === '') {
-        return { text: 'Không có HSD', timestamp: null };
+    function formatExcelDate(val) {
+      if (val === null || val === undefined || val === '') return '-';
+      if (typeof val === 'number' && val > 20000 && val < 90000) {
+        // Excel serial date
+        const utcDays = Math.floor(val - 25569);
+        const date = new Date(utcDays * 86400 * 1000);
+        const dd = String(date.getUTCDate()).padStart(2, '0');
+        const mm = String(date.getUTCMonth() + 1).padStart(2, '0');
+        const yyyy = date.getUTCFullYear();
+        return `${dd}/${mm}/${yyyy}`;
       }
-
-      if (rawVal instanceof Date && !isNaN(rawVal.getTime())) {
-        const d = String(rawVal.getDate()).padStart(2, '0');
-        const m = String(rawVal.getMonth() + 1).padStart(2, '0');
-        const y = rawVal.getFullYear();
-        return { text: `${d}/${m}/${y}`, timestamp: new Date(y, rawVal.getMonth(), rawVal.getDate()).getTime() };
-      }
-
-      if (typeof rawVal === 'number' && Number.isFinite(rawVal) && rawVal > 20000 && rawVal < 95000) {
-        const utcDays = Math.floor(rawVal - 25569);
-        const dateObj = new Date(utcDays * 86400 * 1000);
-        const d = String(dateObj.getUTCDate()).padStart(2, '0');
-        const m = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
-        const y = dateObj.getUTCFullYear();
-        return { text: `${d}/${m}/${y}`, timestamp: new Date(y, dateObj.getUTCMonth(), dateObj.getUTCDate()).getTime() };
-      }
-
-      const str = String(rawVal).trim();
-      if (!str || str === '-' || str.toLowerCase() === 'null') {
-        return { text: 'Không có HSD', timestamp: null };
-      }
-
-      const dmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
-      if (dmy) {
-        const d = parseInt(dmy[1], 10);
-        const m = parseInt(dmy[2], 10);
-        let y = parseInt(dmy[3], 10);
-        if (y < 100) y += 2000;
-        const dt = new Date(y, m - 1, d);
-        if (!isNaN(dt.getTime())) {
-          return {
-            text: `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`,
-            timestamp: dt.getTime()
-          };
-        }
-      }
-
-      const ymd = str.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
-      if (ymd) {
-        const y = parseInt(ymd[1], 10);
-        const m = parseInt(ymd[2], 10);
-        const d = parseInt(ymd[3], 10);
-        const dt = new Date(y, m - 1, d);
-        if (!isNaN(dt.getTime())) {
-          return {
-            text: `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`,
-            timestamp: dt.getTime()
-          };
-        }
-      }
-
-      return { text: str, timestamp: null };
-    }
-
-    function extractReportDate(fileName, topRows) {
-      const compact = fileName.match(/(\d{2})(\d{2})(20\d{2})/);
-      if (compact && +compact[1] >= 1 && +compact[1] <= 31 && +compact[2] >= 1 && +compact[2] <= 12) {
-        return `${compact[1]}/${compact[2]}/${compact[3]}`;
-      }
-      const sep = fileName.match(/(\d{1,2})[\/\-_.](\d{1,2})[\/\-_.](20\d{2})/);
-      if (sep) {
-        return `${sep[1].padStart(2, '0')}/${sep[2].padStart(2, '0')}/${sep[3]}`;
-      }
-      for (const row of topRows) {
-        const line = (row || []).join(' ');
-        const m = line.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})/);
-        if (m) {
-          return `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}/${m[3]}`;
-        }
-      }
-      const now = new Date();
-      return `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
-    }
-
-    function parseDateToTs(ddmmyyyy) {
-      const m = String(ddmmyyyy || '').match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-      if (!m) return null;
-      return new Date(+m[3], +m[2] - 1, +m[1]).getTime();
-    }
-
-    function isCxlWarehouse(warehouseCode, warehouseName) {
-      const combined = normalizeHeader(`${warehouseCode} ${warehouseName}`);
-      return combined.includes('cxl') || combined.includes('cho xu ly');
-    }
-
-    function colIndexToLetter(idx) {
-      let s = '';
-      let n = idx;
-      while (n >= 0) {
-        s = String.fromCharCode((n % 26) + 65) + s;
-        n = Math.floor(n / 26) - 1;
+      const s = String(val).trim();
+      const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (isoMatch) {
+        return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
       }
       return s;
     }
 
-    /**
-     * ============================================================================
-     * 4. BỘ PHÂN TÍCH SHEET EXCEL CHUẨN HTP (KHÓA CỨNG CỘT 'SỐ LƯỢNG TỒN')
-     * ============================================================================
-     */
-    let activeWorkbook = null;
-    let activeFileName = '';
-    let previewReportData = null;
-
-    function parseExcelSheet(workbook, sheetName, fileName) {
-      const sheet = workbook.Sheets[sheetName];
-      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: '' });
-
-      let headerRowIdx = -1;
-      for (let i = 0; i < Math.min(15, rows.length); i++) {
-        const normCells = (rows[i] || []).map(c => normalizeHeader(c));
-        const hasSku = normCells.some(c => c === 'ma hang' || c === 'ma vt');
-        const hasNameOrStock = normCells.some(c => c === 'ten hang' || c === 'ten vt' || c === 'so luong ton');
-        if (hasSku && hasNameOrStock) {
-          headerRowIdx = i;
-          break;
-        }
+    function parseExpirySortValue(dateStr) {
+      if (!dateStr || dateStr === '-') return 99999999;
+      const m = dateStr.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (m) {
+        return Number(m[3]) * 10000 + Number(m[2]) * 100 + Number(m[1]);
       }
-
-      if (headerRowIdx === -1) {
-        throw new Error(`Không tìm thấy dòng tiêu đề cột ("Mã hàng", "Tên hàng" / "Số lượng tồn") trong sheet "${sheetName}".`);
-      }
-
-      const rawHeaders = rows[headerRowIdx];
-      const normHeaders = rawHeaders.map(h => normalizeHeader(h));
-
-      const findExactCol = (exactCandidates) => {
-        for (const cand of exactCandidates) {
-          const idx = normHeaders.findIndex(h => h === cand);
-          if (idx !== -1) return idx;
-        }
-        return -1;
-      };
-
-      const colMap = {
-        warehouseCode: findExactCol(['ma kho']),
-        warehouseName: findExactCol(['ten kho']),
-        group: findExactCol(['nhom vthh', 'nhom hang']),
-        sku: findExactCol(['ma hang', 'ma vt']),
-        name: findExactCol(['ten hang', 'ten vt']),
-        lot: findExactCol(['so lo', 'lo']),
-        expiryDate: findExactCol(['han su dung', 'hsd']),
-        daysLeft: findExactCol(['so ngay con han']),
-        unit: findExactCol(['dvt', 'don vi tinh']),
-        openingQty: findExactCol(['so luong dau ky', 'ton dau ky']),
-        inQty: findExactCol(['so luong nhap', 'nhap']),
-        outQty: findExactCol(['so luong xuat', 'xuat']),
-        closingQty: -1
-      };
-
-      const forbiddenTokens = ['dau ky', 'nhap', 'xuat', 'ngay con han', 'min', 'max'];
-      const isAllowedClosingHeader = (h) => h && !forbiddenTokens.some(bad => h.includes(bad));
-
-      const closingExactPriority = ['so luong ton', 'ton cuoi', 'ton cuoi ky', 'ton kho'];
-      for (const target of closingExactPriority) {
-        const idx = normHeaders.findIndex(h => h === target && isAllowedClosingHeader(h));
-        if (idx !== -1) {
-          colMap.closingQty = idx;
-          break;
-        }
-      }
-
-      if (colMap.closingQty === -1 && normHeaders.length >= 14 && normHeaders[0] === 'ma kho' && normHeaders[3] === 'ma hang') {
-        if (isAllowedClosingHeader(normHeaders[13])) {
-          colMap.closingQty = 13;
-        }
-      }
-
-      if (colMap.closingQty === -1) {
-        const idx = normHeaders.findIndex(h => h.includes('ton') && isAllowedClosingHeader(h));
-        if (idx !== -1) {
-          colMap.closingQty = idx;
-        }
-      }
-
-      if (colMap.sku === -1) {
-        throw new Error('Không tìm thấy cột "Mã hàng" trong sheet này.');
-      }
-      if (colMap.closingQty === -1) {
-        throw new Error('Không xác định được cột "Số lượng tồn" hợp lệ trong sheet này.');
-      }
-
-      const reportDate = extractReportDate(fileName, rows.slice(0, headerRowIdx));
-      const reportTs = parseDateToTs(reportDate) || Date.now();
-
-      const items = [];
-      const skuSet = new Set();
-      let positiveRowsCount = 0;
-
-      for (let r = headerRowIdx + 1; r < rows.length; r++) {
-        const row = rows[r];
-        if (!row || row.length === 0) continue;
-
-        const sku = String(row[colMap.sku] ?? '').trim();
-        const name = colMap.name !== -1 ? String(row[colMap.name] ?? '').trim() : '';
-
-        if (!sku && !name) continue;
-        const normSku = normalizeHeader(sku);
-        const normName = normalizeHeader(name);
-        if (normSku.startsWith('tong') || normName.startsWith('tong cong')) continue;
-
-        const warehouseCode = colMap.warehouseCode !== -1 ? String(row[colMap.warehouseCode] ?? '').trim() : '';
-        const warehouseName = colMap.warehouseName !== -1 ? String(row[colMap.warehouseName] ?? '').trim() : 'Kho mặc định';
-        const group = colMap.group !== -1 ? String(row[colMap.group] ?? '').trim() : 'Chưa phân nhóm';
-        const lot = colMap.lot !== -1 ? String(row[colMap.lot] ?? '').trim() : '';
-        const unit = colMap.unit !== -1 ? String(row[colMap.unit] ?? '').trim() : '';
-
-        const openingQty = colMap.openingQty !== -1 ? parseNum(row[colMap.openingQty]) : 0;
-        const inQty = colMap.inQty !== -1 ? parseNum(row[colMap.inQty]) : 0;
-        const outQty = colMap.outQty !== -1 ? parseNum(row[colMap.outQty]) : 0;
-        const closingQty = parseNum(row[colMap.closingQty]);
-
-        const rawExp = colMap.expiryDate !== -1 ? row[colMap.expiryDate] : '';
-        const parsedExp = parseExcelDate(rawExp);
-
-        let daysLeft = null;
-        if (colMap.daysLeft !== -1 && row[colMap.daysLeft] !== '' && row[colMap.daysLeft] !== null && row[colMap.daysLeft] !== undefined) {
-          const rawDays = row[colMap.daysLeft];
-          if (typeof rawDays === 'number' && Number.isFinite(rawDays)) {
-            daysLeft = Math.round(rawDays);
-          } else {
-            const parsedD = parseFloat(String(rawDays));
-            if (Number.isFinite(parsedD)) daysLeft = Math.round(parsedD);
-          }
-        }
-        if (daysLeft === null && parsedExp.timestamp !== null) {
-          daysLeft = Math.round((parsedExp.timestamp - reportTs) / 86400000);
-        }
-
-        const isCxl = isCxlWarehouse(warehouseCode, warehouseName);
-        skuSet.add(sku);
-        if (closingQty > 0) positiveRowsCount++;
-
-        const searchIndex = normalizeSearchText(`${sku} ${lot} ${name} ${warehouseName} ${warehouseCode} ${group}`);
-
-        items.push({
-          id: `${r}_${sku}_${lot}_${warehouseCode}`,
-          warehouseCode,
-          warehouseName: warehouseName || warehouseCode || 'Kho chung',
-          isCxl,
-          group: group || 'Khác',
-          sku,
-          name: name || sku,
-          lot,
-          expiryText: parsedExp.text,
-          expiryTs: parsedExp.timestamp,
-          daysLeft,
-          unit,
-          openingQty,
-          inQty,
-          outQty,
-          closingQty,
-          searchIndex
-        });
-      }
-
-      if (items.length === 0) {
-        throw new Error('Không đọc được dòng vật tư hợp lệ nào trong sheet này.');
-      }
-
-      const closingColHeaderOriginal = String(rawHeaders[colMap.closingQty] || 'Số lượng tồn').trim();
-      const closingColLetter = colIndexToLetter(colMap.closingQty);
-
-      return {
-        id: `htp_${Date.now()}`,
-        fileName,
-        sheetName,
-        reportDate,
-        savedAt: Date.now(),
-        closingColInfo: `Cột ${closingColLetter} (#${colMap.closingQty + 1}: "${closingColHeaderOriginal}")`,
-        totalRows: items.length,
-        uniqueSkus: skuSet.size,
-        positiveRowsCount,
-        items
-      };
+      return 99999999;
     }
 
-    /**
-     * ============================================================================
-     * 5. STATE QUẢN LÝ & RENDER GIAO DIỆN TRA CỨU TỨC THÌ
-     * ============================================================================
-     */
-    const State = {
-      reports: [],
-      activeReport: null,
-      searchQuery: '',
-      statusFilter: 'all',
-      excludeCxl: false,
-      groupFilter: '',
-      warehouseFilter: '',
-      viewMode: 'lot',
-      visibleLimit: 60,
-      expandedSkus: new Set()
-    };
+    function isCxlWarehouse(maKho, tenKho) {
+      const k = normalizeText(maKho + ' ' + tenKho);
+      return k.includes('cxl') || k.includes('cho xu ly');
+    }
 
-    const El = {
-      headerReportDate: document.getElementById('headerReportDate'),
-      searchInput: document.getElementById('searchInput'),
-      btnClearSearch: document.getElementById('btnClearSearch'),
-      statusChips: document.querySelectorAll('.status-chip'),
-      btnToggleExcludeCxl: document.getElementById('btnToggleExcludeCxl'),
-      filterGroup: document.getElementById('filterGroup'),
-      filterWarehouse: document.getElementById('filterWarehouse'),
-      viewModeLot: document.getElementById('viewModeLot'),
-      viewModeSku: document.getElementById('viewModeSku'),
-      resultSummary: document.getElementById('resultSummary'),
-      emptyState: document.getElementById('emptyState'),
-      activeReportBanner: document.getElementById('activeReportBanner'),
-      bannerFileName: document.getElementById('bannerFileName'),
-      bannerMetaInfo: document.getElementById('bannerMetaInfo'),
-      historyCountBadge: document.getElementById('historyCountBadge'),
-      resultsList: document.getElementById('resultsList'),
-      loadMoreWrapper: document.getElementById('loadMoreWrapper'),
-      btnLoadMore: document.getElementById('btnLoadMore'),
-
-      // Import modal elements
-      importModal: document.getElementById('importModal'),
-      excelFileInput: document.getElementById('excelFileInput'),
-      parsingSpinner: document.getElementById('parsingSpinner'),
-      importPreviewBox: document.getElementById('importPreviewBox'),
-      previewColVerifyBadge: document.getElementById('previewColVerifyBadge'),
-      sheetSelectorWrapper: document.getElementById('sheetSelectorWrapper'),
-      previewSheetSelect: document.getElementById('previewSheetSelect'),
-      previewReportDateInput: document.getElementById('previewReportDateInput'),
-      previewRowCount: document.getElementById('previewRowCount'),
-      previewSkuCount: document.getElementById('previewSkuCount'),
-      previewPositiveCount: document.getElementById('previewPositiveCount'),
-      previewQuickTestInput: document.getElementById('previewQuickTestInput'),
-      previewQuickTestResult: document.getElementById('previewQuickTestResult'),
-      btnApplyReport: document.getElementById('btnApplyReport'),
-
-      // History modal & toast
-      historyModal: document.getElementById('historyModal'),
-      historyListContainer: document.getElementById('historyListContainer'),
-      toastBox: document.getElementById('toastBox')
-    };
-
-    function escapeHtml(s) {
-      return String(s ?? '')
+    function escapeHtml(str) {
+      return String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
 
-    let toastTimer = null;
-    function showToast(msg) {
-      El.toastBox.textContent = msg;
-      El.toastBox.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => El.toastBox.classList.add('hidden'), 2800);
-    }
-
-    function populateFilters() {
-      const rep = State.activeReport;
-      if (!rep) {
-        El.filterGroup.innerHTML = '<option value="">Tất cả nhóm VTHH</option>';
-        El.filterWarehouse.innerHTML = '<option value="">Tất cả kho</option>';
-        return;
+    // ======= Excel Parser (Khóa cứng cột Số lượng tồn) =======
+    function parseHTPWorkbook(workbook, fileName) {
+      // Ưu tiên sheet BÁO CÁO CHUẨN HTP
+      let targetSheetName = workbook.SheetNames.find(
+        (name) => normalizeText(name) === 'bao cao chuan htp'
+      );
+      if (!targetSheetName) {
+        targetSheetName = workbook.SheetNames.find((name) =>
+          normalizeText(name).includes('bao cao chuan')
+        );
+      }
+      if (!targetSheetName) {
+        targetSheetName = workbook.SheetNames[0];
       }
 
-      const groups = [...new Set(rep.items.map(i => i.group).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
-      const warehouses = [...new Set(rep.items.map(i => i.warehouseName).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
-
-      El.filterGroup.innerHTML = '<option value="">Tất cả nhóm VTHH</option>' +
-        groups.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
-
-      El.filterWarehouse.innerHTML = '<option value="">Tất cả kho</option>' +
-        warehouses.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('');
-
-      El.filterGroup.value = State.groupFilter;
-      El.filterWarehouse.value = State.warehouseFilter;
-    }
-
-    function getExpiryBadgeHTML(item) {
-      if (item.closingQty <= 0) {
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-100/70 text-purple-400">Hết tồn</span>`;
-      }
-      if (item.daysLeft !== null) {
-        if (item.daysLeft <= 0) {
-          return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">Hết hạn (${item.daysLeft} ngày)</span>`;
-        }
-        if (item.daysLeft <= 180) {
-          return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Còn ${formatQty(item.daysLeft)} ngày</span>`;
-        }
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Còn ${formatQty(item.daysLeft)} ngày</span>`;
-      }
-      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Còn tồn</span>`;
-    }
-
-    function getFilteredItems() {
-      const rep = State.activeReport;
-      if (!rep) return [];
-
-      const tokens = normalizeSearchText(State.searchQuery).split(' ').filter(Boolean);
-
-      return rep.items.filter(item => {
-        if (tokens.length > 0) {
-          for (let i = 0; i < tokens.length; i++) {
-            if (!item.searchIndex.includes(tokens[i])) return false;
-          }
-        }
-        if (State.excludeCxl && item.isCxl) return false;
-        if (State.groupFilter && item.group !== State.groupFilter) return false;
-        if (State.warehouseFilter && item.warehouseName !== State.warehouseFilter) return false;
-
-        if (State.statusFilter === 'in_stock' && item.closingQty <= 0) return false;
-        if (State.statusFilter === 'out_of_stock' && item.closingQty > 0) return false;
-        if (State.statusFilter === 'expiring_180') {
-          if (item.closingQty <= 0 || item.daysLeft === null || item.daysLeft > 180) return false;
-        }
-        return true;
+      const sheet = workbook.Sheets[targetSheetName];
+      const rows = XLSX.utils.sheet_to_json(sheet, {
+        header: 1,
+        raw: true,
+        defval: ''
       });
-    }
 
-    function renderApp() {
-      const rep = State.activeReport;
-
-      if (!rep) {
-        El.headerReportDate.textContent = 'Chưa nạp báo cáo';
-        El.emptyState.classList.remove('hidden');
-        El.activeReportBanner.classList.add('hidden');
-        El.resultsList.innerHTML = '';
-        El.loadMoreWrapper.classList.add('hidden');
-        El.resultSummary.textContent = '0 kết quả';
-        return;
+      if (!rows || rows.length < 4) {
+        throw new Error('File Excel không có đủ dữ liệu trong sheet ' + targetSheetName);
       }
 
-      El.emptyState.classList.add('hidden');
-      El.activeReportBanner.classList.remove('hidden');
-      El.headerReportDate.textContent = `Ngày ${rep.reportDate}`;
-      El.bannerFileName.textContent = rep.fileName;
-      El.bannerMetaInfo.textContent = `${rep.sheetName} • ${rep.closingColInfo} • ${formatQty(rep.totalRows)} lô`;
-      El.historyCountBadge.textContent = State.reports.length;
-
-      const filtered = getFilteredItems();
-
-      if (State.viewMode === 'lot') {
-        // ==================== CHẾ ĐỘ 1: THEO TỪNG LÔ ====================
-        El.resultSummary.textContent = `${formatQty(filtered.length)} lô`;
-
-        if (filtered.length === 0) {
-          El.resultsList.innerHTML = `
-            <div class="bg-white rounded-2xl p-8 text-center text-purple-600 text-sm border border-purple-200/70">
-              Không tìm thấy vật tư/lô phù hợp với điều kiện lọc hiện tại.
-            </div>`;
-          El.loadMoreWrapper.classList.add('hidden');
-          return;
+      // Tìm dòng ngày báo cáo ở các dòng đầu (vd: "Từ ngày 01/01/2026 đến ngày 05/12/2026")
+      let reportDate = '';
+      for (let r = 0; r < Math.min(5, rows.length); r++) {
+        const lineText = rows[r].join(' ');
+        const matchDate = lineText.match(/den ngay\s*(\d{1,2}\/\d{1,2}\/\d{4})/i) ||
+                          normalizeText(lineText).match(/den ngay\s*(\d{1,2}\/\d{1,2}\/\d{4})/);
+        if (matchDate) {
+          reportDate = matchDate[1];
+          break;
         }
-
-        const slice = filtered.slice(0, State.visibleLimit);
-        El.resultsList.innerHTML = slice.map(item => {
-          const isPositive = item.closingQty > 0;
-          const qtyColor = isPositive ? 'text-purple-700' : 'text-purple-300';
-
-          return `
-            <article class="bg-white rounded-2xl p-3.5 shadow-xs shadow-purple-900/5 border ${item.isCxl ? 'border-amber-300' : 'border-purple-200/70'}">
-              <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0 flex-1">
-                  <!-- Mã hàng + Số lô nổi bật + Nhóm -->
-                  <div class="flex items-center gap-1.5 flex-wrap mb-1">
-                    <span class="px-2 py-0.5 rounded-md bg-purple-800 text-white font-bold text-xs tracking-tight">${escapeHtml(item.sku)}</span>
-                    ${item.lot ? `<span class="px-2 py-0.5 rounded-md bg-fuchsia-50 text-fuchsia-800 border border-fuchsia-200/90 font-extrabold text-xs">Lô: ${escapeHtml(item.lot)}</span>` : ''}
-                    ${item.isCxl ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold text-[10px]">CHỜ XỬ LÝ</span>` : ''}
-                  </div>
-                  <h3 class="text-sm font-bold text-purple-950 leading-snug break-words">${escapeHtml(item.name)}</h3>
-                  <div class="text-[11px] text-purple-600/85 mt-0.5 truncate">${escapeHtml(item.group)} • ${escapeHtml(item.warehouseName)}</div>
-                </div>
-
-                <!-- Số lượng tồn in đậm kích thước lớn -->
-                <div class="text-right shrink-0 pl-1">
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-purple-400">SL Tồn</div>
-                  <div class="text-xl font-extrabold ${qtyColor} leading-tight">${formatQty(item.closingQty)}</div>
-                  <div class="text-[11px] font-semibold text-purple-700">${escapeHtml(item.unit || '')}</div>
-                </div>
-              </div>
-
-              <!-- Hạn sử dụng + Số ngày còn hạn -->
-              <div class="mt-2.5 pt-2 border-t border-purple-100 flex items-center justify-between gap-2 flex-wrap">
-                <div class="text-xs text-purple-700">
-                  HSD: <strong class="text-purple-950">${escapeHtml(item.expiryText)}</strong>
-                </div>
-                ${getExpiryBadgeHTML(item)}
-              </div>
-
-              <!-- Thông số Đầu kỳ / Nhập / Xuất -->
-              <div class="mt-2 grid grid-cols-3 gap-1.5 text-center bg-purple-50/75 px-2.5 py-1.5 rounded-xl text-[11px]">
-                <div>
-                  <span class="text-purple-500">Đầu kỳ:</span>
-                  <strong class="text-purple-900 ml-0.5">${formatQty(item.openingQty)}</strong>
-                </div>
-                <div class="border-x border-purple-200/80">
-                  <span class="text-purple-500">Nhập:</span>
-                  <strong class="text-emerald-700 ml-0.5">${formatQty(item.inQty)}</strong>
-                </div>
-                <div>
-                  <span class="text-purple-500">Xuất:</span>
-                  <strong class="text-amber-700 ml-0.5">${formatQty(item.outQty)}</strong>
-                </div>
-              </div>
-            </article>
-          `;
-        }).join('');
-
-        if (filtered.length > State.visibleLimit) {
-          El.loadMoreWrapper.classList.remove('hidden');
-          El.btnLoadMore.textContent = `Hiển thị thêm (${formatQty(filtered.length - State.visibleLimit)} lô còn lại)`;
-        } else {
-          El.loadMoreWrapper.classList.add('hidden');
+      }
+      if (!reportDate) {
+        const fnMatch = fileName.match(/(\d{2})(\d{2})(\d{4})/);
+        if (fnMatch) {
+          reportDate = `${fnMatch[1]}/${fnMatch[2]}/${fnMatch[3]}`;
         }
-      } else {
-        // ==================== CHẾ ĐỘ 2: GỘP THEO MÃ HÀNG (TÁCH KHO CHÍNH & CXL, XẾP FIFO) ====================
-        const map = new Map();
-        for (const item of filtered) {
-          if (!map.has(item.sku)) {
-            map.set(item.sku, {
-              sku: item.sku,
-              name: item.name,
-              group: item.group,
-              unit: item.unit,
-              mainStock: 0,
-              cxlStock: 0,
-              lots: []
-            });
-          }
-          const entry = map.get(item.sku);
-          if (item.isCxl) {
-            entry.cxlStock += item.closingQty;
-          } else {
-            entry.mainStock += item.closingQty;
-          }
-          entry.lots.push(item);
-        }
+      }
 
-        const grouped = Array.from(map.values());
-        grouped.forEach(g => {
-          g.lots.sort((a, b) => {
-            if (a.expiryTs === null && b.expiryTs === null) return 0;
-            if (a.expiryTs === null) return 1;
-            if (b.expiryTs === null) return -1;
-            return a.expiryTs - b.expiryTs;
-          });
+      // Tìm dòng tiêu đề (chứa "Mã hàng" và "Số lượng tồn")
+      let headerRowIndex = -1;
+      for (let r = 0; r < Math.min(10, rows.length); r++) {
+        const normCells = rows[r].map((c) => normalizeText(c));
+        if (normCells.includes('ma hang') && normCells.some((c) => c === 'so luong ton' || c.includes('so luong ton'))) {
+          headerRowIndex = r;
+          break;
+        }
+      }
+
+      if (headerRowIndex === -1) {
+        throw new Error('Không tìm thấy dòng tiêu đề chuẩn ("Mã hàng", "Số lượng tồn") trong sheet ' + targetSheetName);
+      }
+
+      const headers = rows[headerRowIndex];
+      const normHeaders = headers.map((h) => normalizeText(h));
+
+      // Ánh xạ cột chính xác tuyệt đối
+      const idxMaKho = normHeaders.findIndex((h) => h === 'ma kho');
+      const idxTenKho = normHeaders.findIndex((h) => h === 'ten kho');
+      const idxNhom = normHeaders.findIndex((h) => h.includes('nhom vthh') || h === 'nhom');
+      const idxMaHang = normHeaders.findIndex((h) => h === 'ma hang');
+      const idxTenHang = normHeaders.findIndex((h) => h === 'ten hang');
+      const idxSoLo = normHeaders.findIndex((h) => h === 'so lo');
+      const idxHsd = normHeaders.findIndex((h) => h === 'han su dung');
+      const idxNgayConHan = normHeaders.findIndex((h) => h === 'so ngay con han');
+      const idxDvt = normHeaders.findIndex((h) => h === 'dvt' || h === 'don vi tinh');
+      const idxDauKy = normHeaders.findIndex((h) => h === 'so luong dau ky');
+      const idxNhap = normHeaders.findIndex((h) => h === 'so luong nhap');
+      const idxXuat = normHeaders.findIndex((h) => h === 'so luong xuat');
+
+      // Khóa cứng cột Số lượng tồn: ưu tiên khớp chính xác "so luong ton", loại trừ các cột đầu kỳ/nhập/xuất/ngày còn hạn
+      let idxTon = normHeaders.findIndex((h) => h === 'so luong ton');
+      if (idxTon === -1) {
+        idxTon = normHeaders.findIndex(
+          (h) =>
+            h.includes('so luong ton') &&
+            !h.includes('dau ky') &&
+            !h.includes('nhap') &&
+            !h.includes('xuat') &&
+            !h.includes('ngay')
+        );
+      }
+      // Dự phòng nếu chuẩn 14 cột BÁO CÁO CHUẨN HTP (index 13 = cột N)
+      if (idxTon === -1 && headers.length >= 14) {
+        idxTon = 13;
+      }
+
+      if (idxMaHang === -1 || idxTon === -1) {
+        throw new Error('Không xác định được cột Mã hàng hoặc cột Số lượng tồn.');
+      }
+
+      const colLetter = String.fromCharCode(65 + idxTon);
+      const tonColLabel = `Cột ${colLetter} (#${idxTon + 1}: "${headers[idxTon]}")`;
+
+      const items = [];
+      for (let r = headerRowIndex + 1; r < rows.length; r++) {
+        const row = rows[r];
+        if (!row || row.length === 0) continue;
+
+        const maHang = String(row[idxMaHang] ?? '').trim();
+        const tenHang = idxTenHang !== -1 ? String(row[idxTenHang] ?? '').trim() : '';
+        if (!maHang && !tenHang) continue;
+        // Bỏ qua dòng tổng cộng nếu có
+        if (normalizeText(maHang).startsWith('tong') || normalizeText(tenHang).startsWith('tong cong')) continue;
+
+        const maKho = idxMaKho !== -1 ? String(row[idxMaKho] ?? '').trim() : '';
+        const tenKho = idxTenKho !== -1 ? String(row[idxTenKho] ?? '').trim() : '';
+        const nhom = idxNhom !== -1 ? String(row[idxNhom] ?? '').trim() : '';
+        const soLo = idxSoLo !== -1 ? String(row[idxSoLo] ?? '').trim() : '';
+        const hsd = idxHsd !== -1 ? formatExcelDate(row[idxHsd]) : '-';
+        const ngayConHan = idxNgayConHan !== -1 && row[idxNgayConHan] !== '' ? parseNumberStrict(row[idxNgayConHan]) : null;
+        const dvt = idxDvt !== -1 ? String(row[idxDvt] ?? '').trim() : '';
+
+        const dauKy = idxDauKy !== -1 ? parseNumberStrict(row[idxDauKy]) : 0;
+        const nhap = idxNhap !== -1 ? parseNumberStrict(row[idxNhap]) : 0;
+        const xuat = idxXuat !== -1 ? parseNumberStrict(row[idxXuat]) : 0;
+        const ton = parseNumberStrict(row[idxTon]);
+
+        const isCxl = isCxlWarehouse(maKho, tenKho);
+        const searchIndex = normalizeText(`${maHang} ${tenHang} ${soLo} ${maKho} ${tenKho} ${nhom}`);
+
+        items.push({
+          maKho,
+          tenKho,
+          nhom,
+          maHang,
+          tenHang,
+          soLo,
+          hsd,
+          hsdSort: parseExpirySortValue(hsd),
+          ngayConHan,
+          dvt,
+          dauKy,
+          nhap,
+          xuat,
+          ton,
+          isCxl,
+          searchIndex
         });
-
-        El.resultSummary.textContent = `${formatQty(grouped.length)} mã hàng`;
-
-        if (grouped.length === 0) {
-          El.resultsList.innerHTML = `
-            <div class="bg-white rounded-2xl p-8 text-center text-purple-600 text-sm border border-purple-200/70">
-              Không tìm thấy mã hàng phù hợp với điều kiện lọc hiện tại.
-            </div>`;
-          El.loadMoreWrapper.classList.add('hidden');
-          return;
-        }
-
-        const slice = grouped.slice(0, State.visibleLimit);
-        El.resultsList.innerHTML = slice.map(g => {
-          const isExpanded = State.expandedSkus.has(g.sku);
-          const firstValidLot = g.lots.find(l => l.closingQty > 0 && !l.isCxl && l.daysLeft !== null) || g.lots.find(l => l.closingQty > 0 && l.daysLeft !== null);
-          const mainColor = g.mainStock > 0 ? 'text-purple-700' : 'text-purple-300';
-
-          return `
-            <article class="bg-white rounded-2xl shadow-xs shadow-purple-900/5 border border-purple-200/75 overflow-hidden">
-              <button type="button" data-toggle-sku="${escapeHtml(g.sku)}" class="w-full text-left p-3.5 active:bg-purple-50/60 transition">
-                <div class="flex items-start justify-between gap-3">
-                  <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-1.5 flex-wrap mb-1">
-                      <span class="px-2 py-0.5 rounded-md bg-purple-800 text-white font-bold text-xs">${escapeHtml(g.sku)}</span>
-                      <span class="px-2 py-0.5 rounded-md bg-purple-100/80 text-purple-800 text-[11px] font-bold">${g.lots.length} lô</span>
-                      <span class="text-[11px] text-purple-600 truncate">${escapeHtml(g.group)}</span>
-                    </div>
-                    <h3 class="text-sm font-bold text-purple-950 leading-snug">${escapeHtml(g.name)}</h3>
-                  </div>
-
-                  <!-- Tồn kho chính khả dụng -->
-                  <div class="text-right shrink-0">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-purple-400">Khả dụng</div>
-                    <div class="text-xl font-extrabold ${mainColor} leading-tight">${formatQty(g.mainStock)}</div>
-                    <div class="text-[11px] font-semibold text-purple-700">${escapeHtml(g.unit || '')}</div>
-                  </div>
-                </div>
-
-                <!-- Tách riêng Tồn Chờ Xử Lý (CXL) nếu có -->
-                ${g.cxlStock > 0 ? `
-                  <div class="mt-2 px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center justify-between text-xs">
-                    <span class="font-semibold text-amber-800">Tồn kho Chờ xử lý (CXL):</span>
-                    <span class="font-extrabold text-amber-900">${formatQty(g.cxlStock)} ${escapeHtml(g.unit || '')}</span>
-                  </div>
-                ` : ''}
-
-                <div class="mt-2.5 pt-2 border-t border-purple-100 flex items-center justify-between text-xs text-purple-600">
-                  <span>
-                    ${firstValidLot
-                      ? `FIFO gần nhất: <strong class="text-purple-950">${escapeHtml(firstValidLot.expiryText)}</strong> (${firstValidLot.daysLeft}d)`
-                      : 'Chạm để xem chi tiết từng lô'}
-                  </span>
-                  <span class="inline-flex items-center gap-1 font-extrabold text-fuchsia-700">
-                    ${isExpanded ? 'Thu gọn' : 'Xem lô FIFO'}
-                    <svg class="w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </span>
-                </div>
-              </button>
-
-              ${isExpanded ? `
-                <div class="bg-purple-50/70 border-t border-purple-200/70 px-3.5 py-2.5 space-y-2">
-                  <div class="text-[11px] font-bold uppercase tracking-wider text-purple-500">Chi tiết các lô (Xếp theo FIFO HSD gần nhất)</div>
-                  ${g.lots.map(l => `
-                    <div class="bg-white p-2.5 rounded-xl border ${l.isCxl ? 'border-amber-300' : 'border-purple-200/80'} flex items-center justify-between gap-2">
-                      <div class="min-w-0">
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                          <span class="text-xs font-extrabold text-purple-950">Lô: ${escapeHtml(l.lot || '—')}</span>
-                          ${l.isCxl ? '<span class="px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">CXL</span>' : ''}
-                        </div>
-                        <div class="text-[11px] text-purple-700 mt-0.5">HSD: <b>${escapeHtml(l.expiryText)}</b> • ${escapeHtml(l.warehouseName)}</div>
-                      </div>
-                      <div class="text-right shrink-0">
-                        <div class="text-sm font-extrabold ${l.closingQty > 0 ? 'text-purple-700' : 'text-purple-300'}">
-                          ${formatQty(l.closingQty)} <span class="text-[11px] font-medium text-purple-500">${escapeHtml(l.unit)}</span>
-                        </div>
-                        <div class="mt-0.5">${getExpiryBadgeHTML(l)}</div>
-                      </div>
-                    </div>
-                  `).join('')}
-                </div>
-              ` : ''}
-            </article>
-          `;
-        }).join('');
-
-        if (grouped.length > State.visibleLimit) {
-          El.loadMoreWrapper.classList.remove('hidden');
-          El.btnLoadMore.textContent = `Hiển thị thêm (${formatQty(grouped.length - State.visibleLimit)} mã hàng còn lại)`;
-        } else {
-          El.loadMoreWrapper.classList.add('hidden');
-        }
-      }
-    }
-
-    /**
-     * ============================================================================
-     * 6. MODAL NẠP FILE EXCEL & KIỂM THỬ ĐỐI CHIẾU NHANH TRƯỚC KHI LƯU
-     * ============================================================================
-     */
-    function openImportModal() {
-      El.importModal.classList.remove('hidden');
-      El.importPreviewBox.classList.add('hidden');
-      El.btnApplyReport.disabled = true;
-      El.excelFileInput.value = '';
-      El.previewQuickTestInput.value = '';
-      El.previewQuickTestResult.innerHTML = '';
-      previewReportData = null;
-    }
-
-    function closeImportModal() {
-      El.importModal.classList.add('hidden');
-    }
-
-    function runQuickPreviewTest(queryStr) {
-      if (!previewReportData) return;
-      const q = normalizeSearchText(queryStr);
-
-      let matches = [];
-      if (!q) {
-        matches = previewReportData.items.filter(i =>
-          normalizeSearchText(i.lot) === 'bb26258' || normalizeSearchText(i.sku) === 'bb2013'
-        ).slice(0, 3);
-        if (matches.length === 0) {
-          matches = previewReportData.items.filter(i => i.closingQty > 0).slice(0, 2);
-        }
-      } else {
-        const tokens = q.split(' ').filter(Boolean);
-        matches = previewReportData.items.filter(i => tokens.every(t => i.searchIndex.includes(t))).slice(0, 4);
       }
 
-      if (matches.length === 0) {
-        El.previewQuickTestResult.innerHTML = `<div class="text-purple-400 italic">Không tìm thấy dòng khớp với "${escapeHtml(queryStr)}".</div>`;
-        return;
-      }
-
-      El.previewQuickTestResult.innerHTML = matches.map(m => `
-        <div class="p-2 rounded-lg bg-purple-50/70 border border-purple-200/80 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="font-bold text-purple-950 truncate">${escapeHtml(m.sku)} ${m.lot ? `• Lô ${escapeHtml(m.lot)}` : ''}</div>
-            <div class="text-[11px] text-purple-600 truncate">${escapeHtml(m.name)} (${escapeHtml(m.warehouseName)})</div>
-          </div>
-          <div class="text-right shrink-0">
-            <div class="text-xs font-extrabold text-emerald-700">Tồn: ${formatQty(m.closingQty)} ${escapeHtml(m.unit)}</div>
-            <div class="text-[10px] text-purple-500">Nhập: ${formatQty(m.inQty)} | Xuất: ${formatQty(m.outQty)}</div>
-          </div>
-        </div>
-      `).join('');
+      return {
+        fileName,
+        sheetName: targetSheetName,
+        reportDate: reportDate || 'Mới cập nhật',
+        tonColLabel,
+        importedAt: new Date().toLocaleString('vi-VN'),
+        items
+      };
     }
 
-    function showImportPreview(parsed) {
-      previewReportData = parsed;
-      El.importPreviewBox.classList.remove('hidden');
-      El.previewColVerifyBadge.textContent = parsed.closingColInfo;
-      El.previewReportDateInput.value = parsed.reportDate;
-      El.previewRowCount.textContent = formatQty(parsed.totalRows);
-      El.previewSkuCount.textContent = formatQty(parsed.uniqueSkus);
-      El.previewPositiveCount.textContent = formatQty(parsed.positiveRowsCount);
-      El.btnApplyReport.disabled = false;
+    // ======= App State & UI =======
+    let currentData = null;
+    let pendingData = null;
+    let filterOnlyStock = true;
+    let filterGroupByCode = true;
+    let filterExcludeCxl = false;
+    let selectedKho = 'ALL';
+    let displayLimit = 60;
 
-      runQuickPreviewTest(El.previewQuickTestInput.value);
-    }
+    const elExcelInput = document.getElementById('excelInput');
+    const elBtnPickFile = document.getElementById('btnPickFile');
+    const elPreviewCard = document.getElementById('previewCard');
+    const elPreviewMeta = document.getElementById('previewMeta');
+    const elColCheckBadge = document.getElementById('colCheckBadge');
+    const elBtnApplyPreview = document.getElementById('btnApplyPreview');
+    const elBtnCancelPreview = document.getElementById('btnCancelPreview');
+    const elSearchInput = document.getElementById('searchInput');
+    const elClearSearchBtn = document.getElementById('clearSearchBtn');
+    const elChipOnlyStock = document.getElementById('chipOnlyStock');
+    const elChipGroupByCode = document.getElementById('chipGroupByCode');
+    const elChipExcludeCxl = document.getElementById('chipExcludeCxl');
+    const elKhoFilter = document.getElementById('khoFilter');
+    const elItemList = document.getElementById('itemList');
+    const elResultCountText = document.getElementById('resultCountText');
+    const elFileNameText = document.getElementById('fileNameText');
+    const elBtnLoadMore = document.getElementById('btnLoadMore');
 
-    El.excelFileInput.addEventListener('change', async (e) => {
+    elBtnPickFile.addEventListener('click', () => elExcelInput.click());
+
+    elExcelInput.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
 
-      El.parsingSpinner.classList.remove('hidden');
-      El.importPreviewBox.classList.add('hidden');
-      El.btnApplyReport.disabled = true;
-
-      try {
-        const buffer = await file.arrayBuffer();
-        const workbook = XLSX.read(buffer, { type: 'array', cellDates: false, raw: true });
-        activeWorkbook = workbook;
-        activeFileName = file.name;
-
-        const sheetNames = workbook.SheetNames || [];
-        if (sheetNames.length === 0) throw new Error('File Excel không có sheet nào.');
-
-        let targetSheet = sheetNames.find(s => normalizeHeader(s) === 'bao cao chuan htp')
-          || sheetNames.find(s => normalizeHeader(s).includes('bao cao chuan htp'))
-          || sheetNames.find(s => normalizeHeader(s).includes('bao cao chuan'))
-          || sheetNames[0];
-
-        if (sheetNames.length > 1) {
-          El.sheetSelectorWrapper.classList.remove('hidden');
-          El.previewSheetSelect.innerHTML = sheetNames.map(s =>
-            `<option value="${escapeHtml(s)}" ${s === targetSheet ? 'selected' : ''}>${escapeHtml(s)}</option>`
-          ).join('');
-        } else {
-          El.sheetSelectorWrapper.classList.add('hidden');
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        try {
+          const data = new Uint8Array(evt.target.result);
+          const workbook = XLSX.read(data, { type: 'array', cellDates: false });
+          pendingData = parseHTPWorkbook(workbook, file.name);
+          showPreview(pendingData);
+        } catch (err) {
+          alert('Lỗi đọc file Excel: ' + err.message);
+        } finally {
+          elExcelInput.value = '';
         }
-
-        const parsed = parseExcelSheet(workbook, targetSheet, file.name);
-        showImportPreview(parsed);
-      } catch (err) {
-        showToast(err.message || 'Lỗi đọc file Excel, vui lòng kiểm tra lại tệp.');
-      } finally {
-        El.parsingSpinner.classList.add('hidden');
-      }
+      };
+      reader.readAsArrayBuffer(file);
     });
 
-    El.previewSheetSelect.addEventListener('change', (e) => {
-      if (!activeWorkbook) return;
-      try {
-        const parsed = parseExcelSheet(activeWorkbook, e.target.value, activeFileName);
-        showImportPreview(parsed);
-      } catch (err) {
-        El.importPreviewBox.classList.add('hidden');
-        El.btnApplyReport.disabled = true;
-        showToast(err.message);
-      }
-    });
+    function showPreview(data) {
+      const totalRows = data.items.length;
+      const activeLots = data.items.filter((i) => i.ton > 0).length;
 
-    El.previewQuickTestInput.addEventListener('input', (e) => {
-      runQuickPreviewTest(e.target.value);
-    });
+      // Tìm mẫu kiểm thử thực tế (ưu tiên BB26258 / BB2013 hoặc dòng đầu tiên có tồn > 0)
+      const sampleLot =
+        data.items.find((i) => normalizeText(i.soLo) === 'bb26258') ||
+        data.items.find((i) => normalizeText(i.maHang) === 'bb2013' && i.ton > 0) ||
+        data.items.find((i) => i.ton > 0);
 
-    El.btnApplyReport.addEventListener('click', async () => {
-      if (!previewReportData) return;
-
-      const customDate = El.previewReportDateInput.value.trim();
-      if (customDate) previewReportData.reportDate = customDate;
-      previewReportData.savedAt = Date.now();
-
-      try {
-        const updated = await StorageService.save(previewReportData);
-        State.reports = updated;
-        State.activeReport = previewReportData;
-        State.groupFilter = '';
-        State.warehouseFilter = '';
-        State.visibleLimit = 60;
-        State.expandedSkus.clear();
-
-        populateFilters();
-        renderApp();
-        closeImportModal();
-        showToast(`Đã áp dụng báo cáo chuẩn ngày ${previewReportData.reportDate}`);
-      } catch (err) {
-        showToast(err.message || 'Không thể lưu báo cáo vào bộ nhớ máy.');
-      }
-    });
-
-    /**
-     * ============================================================================
-     * 7. LỊCH SỬ BÁO CÁO & SỰ KIỆN BỘ LỌC
-     * ============================================================================
-     */
-    function openHistoryModal() {
-      El.historyModal.classList.remove('hidden');
-      if (State.reports.length === 0) {
-        El.historyListContainer.innerHTML = `<div class="py-8 text-center text-sm text-purple-600">Chưa có bản báo cáo nào được lưu trên máy.</div>`;
-        return;
+      let sampleHtml = '';
+      if (sampleLot) {
+        sampleHtml = `<div>• <strong>Mẫu kiểm tra (${escapeHtml(sampleLot.maHang)} - Lô ${escapeHtml(sampleLot.soLo || 'N/A')}):</strong> Nhập <strong>${formatQty(sampleLot.nhap)}</strong> | Xuất <strong>${formatQty(sampleLot.xuat)}</strong> &rarr; <strong style="color:#0f766e">Tồn: ${formatQty(sampleLot.ton)} ${escapeHtml(sampleLot.dvt)}</strong></div>`;
       }
 
-      El.historyListContainer.innerHTML = State.reports.map(rep => {
-        const isCurrent = State.activeReport && State.activeReport.id === rep.id;
-        const timeStr = new Date(rep.savedAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
-
-        return `
-          <div class="p-3.5 rounded-2xl border ${isCurrent ? 'border-purple-600 bg-purple-50/70' : 'border-purple-200/80 bg-white'} flex items-center justify-between gap-3">
-            <button type="button" data-select-report="${escapeHtml(rep.id)}" class="text-left min-w-0 flex-1">
-              <div class="flex items-center gap-2">
-                <span class="text-sm font-extrabold text-purple-950">Ngày ${escapeHtml(rep.reportDate)}</span>
-                ${isCurrent ? '<span class="px-2 py-0.5 rounded-full bg-purple-700 text-white text-[10px] font-bold">ĐANG DÙNG</span>' : ''}
-              </div>
-              <div class="text-xs text-purple-700 truncate mt-0.5">${escapeHtml(rep.fileName)}</div>
-              <div class="text-[11px] text-purple-500 mt-0.5">${formatQty(rep.uniqueSkus)} mã • ${formatQty(rep.totalRows)} lô • Lưu lúc ${timeStr}</div>
-            </button>
-
-            <button type="button" data-delete-report="${escapeHtml(rep.id)}" title="Xóa bản lưu"
-              class="p-2 rounded-xl text-purple-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-              </svg>
-            </button>
-          </div>
-        `;
-      }).join('');
+      elColCheckBadge.textContent = data.tonColLabel;
+      elPreviewMeta.innerHTML = `
+        <div>• <strong>Tệp:</strong> ${escapeHtml(data.fileName)} (Sheet: <strong>${escapeHtml(data.sheetName)}</strong>)</div>
+        <div>• <strong>Ngày báo cáo:</strong> ${escapeHtml(data.reportDate)} | <strong>Tổng dòng:</strong> ${totalRows.toLocaleString('en-US')} (${activeLots.toLocaleString('en-US')} lô còn tồn)</div>
+        ${sampleHtml}
+      `;
+      elPreviewCard.classList.add('show');
     }
 
-    El.historyListContainer.addEventListener('click', async (e) => {
-      const sel = e.target.closest('[data-select-report]');
-      if (sel) {
-        const found = State.reports.find(r => r.id === sel.getAttribute('data-select-report'));
-        if (found) {
-          State.activeReport = found;
-          State.groupFilter = '';
-          State.warehouseFilter = '';
-          State.visibleLimit = 60;
-          State.expandedSkus.clear();
-          populateFilters();
-          renderApp();
-          El.historyModal.classList.add('hidden');
-          showToast(`Đã chuyển sang báo cáo ngày ${found.reportDate}`);
+    elBtnApplyPreview.addEventListener('click', async () => {
+      if (!pendingData) return;
+      currentData = pendingData;
+      pendingData = null;
+      elPreviewCard.classList.remove('show');
+      await saveReportToDB(currentData);
+      populateKhoFilter(currentData);
+      updateDashboardHeader(currentData);
+      displayLimit = 60;
+      renderResults();
+    });
+
+    elBtnCancelPreview.addEventListener('click', () => {
+      pendingData = null;
+      elPreviewCard.classList.remove('show');
+    });
+
+    function populateKhoFilter(data) {
+      const map = new Map();
+      data.items.forEach((item) => {
+        if (item.maKho) {
+          map.set(item.maKho, item.tenKho ? `${item.tenKho} (${item.maKho})` : item.maKho);
         }
+      });
+      const prev = selectedKho;
+      elKhoFilter.innerHTML = '<option value="ALL">Tất cả các kho</option>';
+      map.forEach((label, key) => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = label;
+        elKhoFilter.appendChild(opt);
+      });
+      if (map.has(prev)) {
+        elKhoFilter.value = prev;
+      } else {
+        selectedKho = 'ALL';
+        elKhoFilter.value = 'ALL';
+      }
+    }
+
+    function updateDashboardHeader(data) {
+      document.getElementById('reportDateLabel').textContent =
+        `Báo cáo ngày ${data.reportDate} • Nạp lúc ${data.importedAt}`;
+      elFileNameText.textContent = data.fileName;
+
+      const activeCodes = new Set();
+      let activeLots = 0;
+      let cxlLots = 0;
+
+      data.items.forEach((item) => {
+        if (item.ton > 0) {
+          activeLots++;
+          activeCodes.add(item.maHang);
+          if (item.isCxl) cxlLots++;
+        }
+      });
+
+      document.getElementById('statActiveCodes').textContent = activeCodes.size.toLocaleString('en-US');
+      document.getElementById('statActiveLots').textContent = activeLots.toLocaleString('en-US');
+      document.getElementById('statCxlLots').textContent = cxlLots.toLocaleString('en-US');
+    }
+
+    // Filter events
+    elSearchInput.addEventListener('input', () => {
+      elClearSearchBtn.style.display = elSearchInput.value ? 'flex' : 'none';
+      displayLimit = 60;
+      renderResults();
+    });
+
+    elClearSearchBtn.addEventListener('click', () => {
+      elSearchInput.value = '';
+      elClearSearchBtn.style.display = 'none';
+      displayLimit = 60;
+      renderResults();
+      elSearchInput.focus();
+    });
+
+    elChipOnlyStock.addEventListener('click', () => {
+      filterOnlyStock = !filterOnlyStock;
+      elChipOnlyStock.classList.toggle('active', filterOnlyStock);
+      displayLimit = 60;
+      renderResults();
+    });
+
+    elChipGroupByCode.addEventListener('click', () => {
+      filterGroupByCode = !filterGroupByCode;
+      elChipGroupByCode.classList.toggle('active', filterGroupByCode);
+      displayLimit = 60;
+      renderResults();
+    });
+
+    elChipExcludeCxl.addEventListener('click', () => {
+      filterExcludeCxl = !filterExcludeCxl;
+      elChipExcludeCxl.classList.toggle('active', filterExcludeCxl);
+      displayLimit = 60;
+      renderResults();
+    });
+
+    elKhoFilter.addEventListener('change', () => {
+      selectedKho = elKhoFilter.value;
+      displayLimit = 60;
+      renderResults();
+    });
+
+    elBtnLoadMore.addEventListener('click', () => {
+      displayLimit += 60;
+      renderResults();
+    });
+
+    function renderResults() {
+      if (!currentData || !currentData.items) return;
+
+      const queryTokens = normalizeText(elSearchInput.value)
+        .split(' ')
+        .filter(Boolean);
+
+      // Lọc từng dòng lô
+      const filteredRows = currentData.items.filter((item) => {
+        if (filterOnlyStock && item.ton <= 0) return false;
+        if (filterExcludeCxl && item.isCxl) return false;
+        if (selectedKho !== 'ALL' && item.maKho !== selectedKho) return false;
+        if (queryTokens.length > 0) {
+          for (let i = 0; i < queryTokens.length; i++) {
+            if (!item.searchIndex.includes(queryTokens[i])) return false;
+          }
+        }
+        return true;
+      });
+
+      if (filteredRows.length === 0) {
+        elResultCountText.textContent = '0 kết quả phù hợp';
+        elBtnLoadMore.style.display = 'none';
+        elItemList.innerHTML = `
+          <div class="empty-state">
+            <h3>Không tìm thấy mặt hàng hoặc số lô nào</h3>
+            <p>Thử tắt bộ lọc <strong>"Chỉ còn tồn (&gt; 0)"</strong> hoặc kiểm tra lại từ khóa tìm kiếm.</p>
+          </div>
+        `;
         return;
       }
 
-      const del = e.target.closest('[data-delete-report]');
-      if (del) {
-        const id = del.getAttribute('data-delete-report');
-        const remaining = await StorageService.remove(id);
-        State.reports = remaining;
-        if (State.activeReport && State.activeReport.id === id) {
-          State.activeReport = remaining[0] || null;
-          populateFilters();
-          renderApp();
-        }
-        openHistoryModal();
-        showToast('Đã xóa bản báo cáo cũ');
-      }
-    });
-
-    // Tìm kiếm tức thì
-    let searchTimer = null;
-    El.searchInput.addEventListener('input', (e) => {
-      State.searchQuery = e.target.value;
-      El.btnClearSearch.classList.toggle('hidden', !State.searchQuery);
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => {
-        State.visibleLimit = 60;
-        renderApp();
-      }, 80);
-    });
-
-    El.btnClearSearch.addEventListener('click', () => {
-      El.searchInput.value = '';
-      State.searchQuery = '';
-      El.btnClearSearch.classList.add('hidden');
-      State.visibleLimit = 60;
-      renderApp();
-      El.searchInput.focus();
-    });
-
-    // Chip lọc trạng thái
-    El.statusChips.forEach(chip => {
-      chip.addEventListener('click', () => {
-        const status = chip.getAttribute('data-status');
-        State.statusFilter = status;
-        State.visibleLimit = 60;
-
-        El.statusChips.forEach(c => {
-          const active = c.getAttribute('data-status') === status;
-          c.className = active
-            ? 'status-chip px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-purple-700 text-white shadow-xs transition'
-            : 'status-chip px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-purple-50 text-purple-800 border border-purple-200/70 transition';
+      if (filterGroupByCode) {
+        // Gom nhóm theo Mã hàng
+        const groupedMap = new Map();
+        filteredRows.forEach((row) => {
+          const key = row.maHang || row.tenHang;
+          if (!groupedMap.has(key)) {
+            groupedMap.set(key, {
+              maHang: row.maHang,
+              tenHang: row.tenHang,
+              nhom: row.nhom,
+              dvt: row.dvt,
+              availTon: 0,
+              cxlTon: 0,
+              lots: []
+            });
+          }
+          const g = groupedMap.get(key);
+          if (row.isCxl) {
+            g.cxlTon += row.ton;
+          } else {
+            g.availTon += row.ton;
+          }
+          g.lots.push(row);
         });
-        renderApp();
-      });
-    });
 
-    // Chip bật/tắt loại trừ kho CXL
-    El.btnToggleExcludeCxl.addEventListener('click', () => {
-      State.excludeCxl = !State.excludeCxl;
-      State.visibleLimit = 60;
-      El.btnToggleExcludeCxl.className = State.excludeCxl
-        ? 'px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-amber-500 text-white border border-amber-500 shadow-xs transition'
-        : 'px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-purple-50 text-purple-800 border border-purple-200/70 transition';
-      renderApp();
-    });
+        const groups = Array.from(groupedMap.values());
+        elResultCountText.textContent = `Hiển thị ${Math.min(displayLimit, groups.length)} / ${groups.length} mã hàng (${filteredRows.length} lô)`;
 
-    El.filterGroup.addEventListener('change', (e) => {
-      State.groupFilter = e.target.value;
-      State.visibleLimit = 60;
-      renderApp();
-    });
+        const slice = groups.slice(0, displayLimit);
+        elItemList.innerHTML = slice
+          .map((g) => {
+            // Sắp xếp lô theo FIFO (hạn sử dụng gần nhất lên đầu)
+            g.lots.sort((a, b) => a.hsdSort - b.hsdSort);
+            const isZero = g.availTon <= 0 && g.cxlTon <= 0;
 
-    El.filterWarehouse.addEventListener('change', (e) => {
-      State.warehouseFilter = e.target.value;
-      State.visibleLimit = 60;
-      renderApp();
-    });
+            const lotsHtml = g.lots
+              .map((lot) => {
+                const daysText =
+                  lot.ngayConHan !== null ? ` • Còn ${lot.ngayConHan} ngày` : '';
+                return `
+                  <div class="lot-row ${lot.isCxl ? 'is-cxl' : ''}">
+                    <div class="lot-main">
+                      <div>
+                        <span class="lot-tag">Lô: ${escapeHtml(lot.soLo || 'Không số lô')}</span>
+                        ${lot.isCxl ? '<strong style="color:#b45309;font-size:11px"> [CHỜ XỬ LÝ]</strong>' : ''}
+                      </div>
+                      <div class="lot-sub">
+                        ${escapeHtml(lot.tenKho || lot.maKho)} • HSD: ${escapeHtml(lot.hsd)}${daysText}
+                      </div>
+                    </div>
+                    <div class="lot-qty">
+                      ${formatQty(lot.ton)} ${escapeHtml(lot.dvt)}
+                    </div>
+                  </div>
+                `;
+              })
+              .join('');
 
-    // Chuyển chế độ xem Theo từng lô / Gộp theo mã hàng
-    El.viewModeLot.addEventListener('click', () => {
-      State.viewMode = 'lot';
-      State.visibleLimit = 60;
-      El.viewModeLot.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-white text-purple-800 shadow-xs transition';
-      El.viewModeSku.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-purple-700/80 transition';
-      renderApp();
-    });
+            return `
+              <article class="item-card">
+                <div class="item-header">
+                  <div>
+                    <div>
+                      <span class="item-code">${escapeHtml(g.maHang)}</span>
+                      <span class="item-group">${escapeHtml(g.nhom)}</span>
+                    </div>
+                    <h2 class="item-name">${escapeHtml(g.tenHang)}</h2>
+                    ${
+                      g.cxlTon > 0
+                        ? `<div class="cxl-badge">Chờ xử lý (CXL): ${formatQty(g.cxlTon)} ${escapeHtml(g.dvt)}</div>`
+                        : ''
+                    }
+                  </div>
+                  <div class="stock-box ${isZero ? 'zero' : ''}">
+                    <div class="stock-num">${formatQty(g.availTon)}</div>
+                    <div class="stock-unit">Khả dụng (${escapeHtml(g.dvt)})</div>
+                  </div>
+                </div>
+                <div class="lot-list">${lotsHtml}</div>
+              </article>
+            `;
+          })
+          .join('');
 
-    El.viewModeSku.addEventListener('click', () => {
-      State.viewMode = 'sku';
-      State.visibleLimit = 60;
-      El.viewModeSku.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-white text-purple-800 shadow-xs transition';
-      El.viewModeLot.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-purple-700/80 transition';
-      renderApp();
-    });
+        elBtnLoadMore.style.display = groups.length > displayLimit ? 'block' : 'none';
+      } else {
+        // Hiển thị từng dòng lô riêng lẻ
+        filteredRows.sort((a, b) => a.hsdSort - b.hsdSort);
+        elResultCountText.textContent = `Hiển thị ${Math.min(displayLimit, filteredRows.length)} / ${filteredRows.length} dòng lô`;
 
-    El.resultsList.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-toggle-sku]');
-      if (!btn) return;
-      const sku = btn.getAttribute('data-toggle-sku');
-      if (State.expandedSkus.has(sku)) State.expandedSkus.delete(sku);
-      else State.expandedSkus.add(sku);
-      renderApp();
-    });
+        const slice = filteredRows.slice(0, displayLimit);
+        elItemList.innerHTML = slice
+          .map((row) => {
+            const daysText =
+              row.ngayConHan !== null ? ` • Còn ${row.ngayConHan} ngày` : '';
+            return `
+              <article class="item-card">
+                <div class="item-header">
+                  <div>
+                    <div>
+                      <span class="item-code">${escapeHtml(row.maHang)}</span>
+                      <span class="lot-tag" style="font-size:12px;margin-left:4px">Lô: ${escapeHtml(row.soLo || 'N/A')}</span>
+                    </div>
+                    <h2 class="item-name">${escapeHtml(row.tenHang)}</h2>
+                    <div class="lot-sub" style="margin-top:4px">
+                      ${escapeHtml(row.tenKho || row.maKho)} • HSD: ${escapeHtml(row.hsd)}${daysText}
+                    </div>
+                    ${
+                      row.isCxl
+                        ? `<div class="cxl-badge">Kho Chờ Xử Lý</div>`
+                        : ''
+                    }
+                  </div>
+                  <div class="stock-box ${row.ton <= 0 ? 'zero' : ''}">
+                    <div class="stock-num">${formatQty(row.ton)}</div>
+                    <div class="stock-unit">${escapeHtml(row.dvt)}</div>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
 
-    El.btnLoadMore.addEventListener('click', () => {
-      State.visibleLimit += 60;
-      renderApp();
-    });
+        elBtnLoadMore.style.display = filteredRows.length > displayLimit ? 'block' : 'none';
+      }
+    }
 
-    // Modal triggers
-    document.getElementById('btnOpenImport').addEventListener('click', openImportModal);
-    document.getElementById('btnEmptyImport').addEventListener('click', openImportModal);
-    document.getElementById('btnCloseImport').addEventListener('click', closeImportModal);
-    document.getElementById('btnCancelImport').addEventListener('click', closeImportModal);
-
-    document.getElementById('btnHistoryTrigger').addEventListener('click', openHistoryModal);
-    document.getElementById('btnOpenHistoryFromBanner').addEventListener('click', openHistoryModal);
-    document.getElementById('btnCloseHistory').addEventListener('click', () => El.historyModal.classList.add('hidden'));
-
-    [El.importModal, El.historyModal].forEach(modal => {
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) modal.classList.add('hidden');
-      });
-    });
-
-    // Khởi tạo ứng dụng
+    // Boot: nạp dữ liệu đã lưu sẵn trên máy (nếu có)
     (async function init() {
-      const reports = await StorageService.getAll();
-      State.reports = reports;
-      State.activeReport = reports[0] || null;
-      populateFilters();
-      renderApp();
+      try {
+        const saved = await loadReportFromDB();
+        if (saved && Array.isArray(saved.items) && saved.items.length > 0) {
+          currentData = saved;
+          populateKhoFilter(currentData);
+          updateDashboardHeader(currentData);
+          renderResults();
+        }
+      } catch (e) {
+        console.warn('Không đọc được cache IndexedDB:', e);
+      }
     })();
   </script>
 </body>
